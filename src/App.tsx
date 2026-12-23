@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
+
+type Service = { name: string; group: string; price: number; mins: number; wiki: string };
 
 // Replace with the salon's real details
 const NAME = 'Glow Salon';
 const PHONE = '256700000000';
 const ADDRESS = 'Your salon address';
 const HOURS = 'Your opening hours';
-const wa = (t) => `https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`;
-const ugx = (n) => `UGX ${n.toLocaleString('en-UG')}`;
+const wa = (t: string) => `https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`;
+const ugx = (n: number) => `UGX ${n.toLocaleString('en-UG')}`;
 
 // name | group | sample price | minutes | photo subject (Wikipedia page)
-const SERVICES = `Box braids|Braids|60000|240|Box_braids
+const SERVICES: Service[] = `Box braids|Braids|60000|240|Box_braids
 Cornrows|Braids|25000|90|Cornrows
 Crochet braids|Braids|50000|150|Crochet_braids
 Dreadlock retwist|Hair|40000|120|Dreadlocks
@@ -81,7 +84,7 @@ footer { padding: 32px 5vw; background: var(--plum); color: #fff; }
 `;
 
 function usePhotos() {
-  const [photos, setPhotos] = useState({});
+  const [photos, setPhotos] = useState<Record<string, string>>({});
   useEffect(() => {
     [...SERVICES.map((s) => s.wiki), 'Beauty_salon'].forEach((w) => {
       fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${w}`)
@@ -96,7 +99,7 @@ function usePhotos() {
 export default function App() {
   const [page, setPage] = useState(readPage);
   const [group, setGroup] = useState('All');
-  const [chosen, setChosen] = useState([]);
+  const [chosen, setChosen] = useState<string[]>([]);
   const photos = usePhotos();
 
   useEffect(() => {
@@ -121,13 +124,13 @@ export default function App() {
 
   const picked = SERVICES.filter((s) => chosen.includes(s.name));
   const total = picked.reduce((sum, s) => sum + s.price, 0);
-  const toggle = (n) => setChosen((c) => c.includes(n) ? c.filter((x) => x !== n) : [...c, n]);
-  const photo = (w, label) => photos[w]
+  const toggle = (n: string) => setChosen((c) => c.includes(n) ? c.filter((x) => x !== n) : [...c, n]);
+  const photo = (w: string, label: string) => photos[w]
     ? <img className="photo" src={photos[w]} alt={label} />
     : <div className="photo">{label}</div>;
 
   // className stays fixed so the slide-in classes are kept; selection uses aria-pressed
-  const services = (list) => (
+  const services = (list: Service[]) => (
     <div className="grid">
       {list.map((s) => (
         <button key={s.name} className="card" aria-pressed={chosen.includes(s.name)} onClick={() => toggle(s.name)}>
@@ -139,11 +142,11 @@ export default function App() {
       ))}
     </div>
   );
-  const cards = (items) => <div className="grid">{items.map(([t, d]) => <div className="card" key={t}><h3>{t}</h3><p>{d}</p></div>)}</div>;
+  const cards = (items: string[][]) => <div className="grid">{items.map(([t, d]) => <div className="card" key={t}><h3>{t}</h3><p>{d}</p></div>)}</div>;
   const faq = <section className="section"><h2>Common questions</h2>{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>;
-  const banner = (title, text) => <section className="section dark"><h1>{title}</h1><p>{text}</p></section>;
+  const banner = (title: string, text: string) => <section className="section dark"><h1>{title}</h1><p>{text}</p></section>;
 
-  const book = (e) => {
+  const book = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     window.open(wa(`Booking for ${f.get('name')}\nServices: ${chosen.join(', ') || 'to be discussed'}\nDate: ${f.get('date')} at ${f.get('time')}\nEstimate: ${ugx(total)}`), '_blank');
